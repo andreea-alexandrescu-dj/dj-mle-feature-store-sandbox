@@ -62,6 +62,11 @@ You can also provide credentials via env vars:
 
 ## Release flow
 
-1. Merge to your default branch.
-2. Tag a release (for example, `v1.0.0`).
-3. Move/create the major tag `v1` to that release commit.
+This repository supports automated releases from the `VERSION` file.
+
+1. Update `VERSION` with the new semantic version (`X.Y.Z`) in a PR.
+2. Merge the PR into `main`.
+3. Workflow `.github/workflows/release-from-version.yml` automatically:
+  - creates/pushes immutable tag `vX.Y.Z` (if missing),
+  - creates/updates the GitHub Release for that tag,
+  - force-updates the floating major tag (`v1`, `v2`, etc.) to the new release commit.
