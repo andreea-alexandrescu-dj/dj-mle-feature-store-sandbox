@@ -11,6 +11,7 @@ on:
 
 jobs:
   register-feature-views:
+    environment: nonprod
     runs-on: ubuntu-latest
 
     steps:

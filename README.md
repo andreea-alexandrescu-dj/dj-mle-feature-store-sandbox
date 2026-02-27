@@ -22,6 +22,7 @@ The action expects only these inputs from the consumer repo:
 ```yaml
 jobs:
   upload-features:
+    environment: nonprod
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
@@ -39,35 +40,30 @@ A full template is available in `.github/workflows/register-feature-views.yml`.
 - **Security**: consumer repos do not pass account/user/db/schema values.
 - **Centralization**: update upload behavior in one place for all consumers.
 
-## Central configuration in this repo
+## GitHub Environments configuration
 
-Snowflake account/user/database/schema/stage are configured in this repository, in [config/snowflake_targets.json](config/snowflake_targets.json).
+Configure variables and secrets directly in:
 
-Each environment (`nonprod`, `stag`, `prod`) maps to:
+- GitHub -> Repository -> Settings -> Environments -> `<environment>`
 
-- `account`
-- `user`
-- `stage`
-- `registration_procedure`
-- `private_key` / `private_key_passphrase` / `password` (auth resolution)
+Use `nonprod`, `stag`, and `prod` environments.
+
+Required per environment (either generic or suffixed form):
+
+- `SNOWFLAKE_ACCOUNT` or `SNOWFLAKE_ACCOUNT_<ENV>`
+- `SNOWFLAKE_USER` or `SNOWFLAKE_USER_<ENV>`
+- `SNOWFLAKE_STAGE` or `SNOWFLAKE_STAGE_<ENV>` (defaults to `MLOPS_FEATURE_STORE`)
+- `SNOWFLAKE_PRIVATE_KEY` / `SNOWFLAKE_PRIVATE_KEY_<ENV>` **or**
+- `SNOWFLAKE_PASSWORD` / `SNOWFLAKE_PASSWORD_<ENV>`
+
+Optional:
+
+- `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE` or `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_<ENV>`
+- `SNOWFLAKE_REGISTRATION_PROCEDURE` or `SNOWFLAKE_REGISTRATION_PROCEDURE_<ENV>`
+
+Default registration procedure is `MLOPS_FEATURE_STORE_STAGE`.
 
 Schema is not passed as action input and is expected to be defined in each YAML file.
-
-Values can be literal strings or environment-variable names (for example `SNOWFLAKE_ACCOUNT_NONPROD`).
-
-Auth resolution priority per environment is:
-
-1. `private_key` (+ optional `private_key_passphrase`)
-2. `password`
-
-In `config/snowflake_targets.json`, these are typically set as environment-variable names such as:
-
-- `SNOWFLAKE_PRIVATE_KEY_NONPROD`
-- `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_NONPROD`
-- `SNOWFLAKE_PASSWORD_NONPROD`
-- `SNOWFLAKE_PRIVATE_KEY_STAG`
-- `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_STAG`
-- `SNOWFLAKE_PASSWORD_STAG`
 
 ## Local CLI usage
 
@@ -84,7 +80,7 @@ You can also provide credentials via env vars:
 - `SNOWFLAKE_PASSWORD`
 - `SNOWFLAKE_ACCOUNT`
 
-For CI parity, the action path uses `folder_path + environment`, and resolves account/user/stage from this repo configuration.
+For CI parity, the action path uses `folder_path + environment`, and resolves account/user/stage/auth from GitHub Environment variables/secrets.
 
 After all YAML files are uploaded, the action automatically executes the configured procedure:
 
