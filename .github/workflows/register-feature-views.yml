@@ -21,5 +21,4 @@ jobs:
         uses: newscorp-djcs/dj-mle-feature-store@v1
         with:
           folder_path: ./feature_views
-          schema: NEWSROOM
           environment: nonprod

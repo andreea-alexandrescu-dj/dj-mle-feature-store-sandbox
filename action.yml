@@ -5,9 +5,6 @@ inputs:
   folder_path:
     description: Folder containing YAML files.
     required: true
-  schema:
-    description: Target Snowflake schema.
-    required: true
   environment:
     description: Deployment environment (nonprod, staging, prod).
     required: true
@@ -22,12 +19,11 @@ runs:
 
     - name: Install dependencies
       shell: bash
-      run: pip install snowflake-connector-python
+      run: pip install snowflake-connector-python cryptography
 
     - name: Upload feature views to Snowflake stage
       shell: bash
       env:
         FOLDER_PATH: ${{ inputs.folder_path }}
-        SCHEMA: ${{ inputs.schema }}
         ENVIRONMENT: ${{ inputs.environment }}
       run: python "${{ github.action_path }}/scripts/upload.py"

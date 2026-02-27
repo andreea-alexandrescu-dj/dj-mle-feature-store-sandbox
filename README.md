@@ -15,7 +15,6 @@ This repository follows a "super-linter style" reusable module model:
 The action expects only these inputs from the consumer repo:
 
 - `folder_path`
-- `schema`
 - `environment` (`nonprod`, `staging`, `prod`)
 
 ## Consumer usage example
@@ -29,7 +28,6 @@ jobs:
       - uses: newscorp-djcs/dj-mle-feature-store@v1
         with:
           folder_path: ./my-feature-definitions
-          schema: NEWSROOM
           environment: nonprod
 ```
 
@@ -38,22 +36,34 @@ A full template is available in `.github/workflows/register-feature-views.yml`.
 ## Why this approach
 
 - **Versioning**: teams can pin to `v1` and upgrade intentionally.
-- **Security**: credentials are passed from consumer repo secrets.
+- **Security**: consumer repos do not pass account/user/db/schema values.
 - **Centralization**: update upload behavior in one place for all consumers.
 
-## Central configuration required
+## Central configuration in this repo
 
-The action resolves Snowflake target settings from centrally managed environment variables:
+Snowflake account/user/database/schema/stage are configured in this repository, in [config/snowflake_targets.json](config/snowflake_targets.json).
 
-- Shared credentials:
-  - `SNOWFLAKE_USER`
-  - `SNOWFLAKE_PASSWORD`
-- Environment-specific target values:
-  - `SNOWFLAKE_ACCOUNT_NONPROD`, `SNOWFLAKE_DATABASE_NONPROD`, optional `SNOWFLAKE_STAGE_NONPROD`
-  - `SNOWFLAKE_ACCOUNT_STAGING`, `SNOWFLAKE_DATABASE_STAGING`, optional `SNOWFLAKE_STAGE_STAGING`
-  - `SNOWFLAKE_ACCOUNT_PROD`, `SNOWFLAKE_DATABASE_PROD`, optional `SNOWFLAKE_STAGE_PROD`
+Each environment (`nonprod`, `staging`, `prod`) maps to:
 
-If `SNOWFLAKE_STAGE_<ENV>` is not set, it defaults to `MLOPS_FEATURE_STORE`.
+- `account`
+- `user`
+- `database`
+- `schema`
+- `stage`
+- `private_key` / `private_key_passphrase` / `password` (auth resolution)
+
+Values can be literal strings or environment-variable names (for example `SNOWFLAKE_ACCOUNT_NONPROD`).
+
+Auth resolution priority per environment is:
+
+1. `private_key` (+ optional `private_key_passphrase`)
+2. `password`
+
+In `config/snowflake_targets.json`, these are typically set as environment-variable names such as:
+
+- `SNOWFLAKE_PRIVATE_KEY_NONPROD`
+- `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_NONPROD`
+- `SNOWFLAKE_PASSWORD_NONPROD`
 
 ## Local CLI usage
 
@@ -70,7 +80,9 @@ You can also provide credentials via env vars:
 - `SNOWFLAKE_PASSWORD`
 - `SNOWFLAKE_ACCOUNT`
 
-For CI parity, the action path uses `folder_path + schema + environment`, and resolves account/database/stage from environment variables.
+For CI parity, the action path uses `folder_path + environment`, and resolves account/user/database/schema/stage from this repo configuration.
+
+Note: GitHub composite actions run in the caller repository context. If configuration values are represented by environment-variable names, those variables must still exist in the runtime context (for example, org-level secrets/variables available to caller repos).
 
 ## Release flow
 

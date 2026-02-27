@@ -1,0 +1,32 @@
+{
+  "nonprod": {
+    "account": "SNOWFLAKE_ACCOUNT_NONPROD",
+    "user": "SNOWFLAKE_USER_NONPROD",
+    "database": "SNOWFLAKE_DATABASE_NONPROD",
+    "schema": "NEWSROOM",
+    "stage": "MLOPS_FEATURE_STORE",
+    "private_key": "SNOWFLAKE_PRIVATE_KEY_NONPROD",
+    "private_key_passphrase": "SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_NONPROD",
+    "password": "SNOWFLAKE_PASSWORD_NONPROD"
+  },
+  "staging": {
+    "account": "SNOWFLAKE_ACCOUNT_STAGING",
+    "user": "SNOWFLAKE_USER_STAGING",
+    "database": "SNOWFLAKE_DATABASE_STAGING",
+    "schema": "NEWSROOM",
+    "stage": "MLOPS_FEATURE_STORE",
+    "private_key": "SNOWFLAKE_PRIVATE_KEY_STAGING",
+    "private_key_passphrase": "SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_STAGING",
+    "password": "SNOWFLAKE_PASSWORD_STAGING"
+  },
+  "prod": {
+    "account": "SNOWFLAKE_ACCOUNT_PROD",
+    "user": "SNOWFLAKE_USER_PROD",
+    "database": "SNOWFLAKE_DATABASE_PROD",
+    "schema": "NEWSROOM",
+    "stage": "MLOPS_FEATURE_STORE",
+    "private_key": "SNOWFLAKE_PRIVATE_KEY_PROD",
+    "private_key_passphrase": "SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_PROD",
+    "password": "SNOWFLAKE_PASSWORD_PROD"
+  }
+}

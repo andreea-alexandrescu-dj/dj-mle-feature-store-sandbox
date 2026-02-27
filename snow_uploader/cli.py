@@ -27,10 +27,10 @@ def main() -> None:
 
     upload_yaml_files(
         user=args.user,
-        password=args.password,
         account=args.account,
         stage=args.stage,
         folder_path=args.folder,
+        connection_options={"password": args.password},
     )
 
 
