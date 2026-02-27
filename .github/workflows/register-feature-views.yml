@@ -20,14 +20,8 @@ jobs:
       - name: Register feature views
         uses: newscorp-djcs/dj-mle-feature-store@v1
         with:
-          local_feature_store_path: feature_views/
-          schema_owner: NEWSROOM
-          stage_name: MLOPS_FEATURE_STORE
-        env:
-          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
-          SNOWFLAKE_PRIVATE_KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
-          SNOWFLAKE_PRIVATE_KEY_PASSPHRASE: ${{ secrets.SNOWFLAKE_PRIVATE_KEY_PASSPHRASE }}
-          SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE }}
-          SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
-          SNOWFLAKE_DATABASE: ${{ secrets.SNOWFLAKE_DATABASE }}
+          folder_path: ./feature_views
+          snowflake_user: ${{ secrets.SF_USER }}
+          snowflake_password: ${{ secrets.SF_PASS }}
+          snowflake_account: ${{ secrets.SF_ACCOUNT }}
+          snowflake_stage: MY_DB.MY_SCHEMA.MLOPS_FEATURE_STORE

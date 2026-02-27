@@ -1,82 +1,67 @@
 # dj-mle-feature-store
-Repository for MLE implementation of the Feature Store
 
-## Reusable GitHub Action
+Reusable GitHub Action module to upload YAML feature-view configuration files into a Snowflake stage.
 
-This repository exposes a reusable GitHub Action that uploads feature view YAML files from a project repository path into a Snowflake stage.
+## Blueprint implementation
 
-### Action usage
+This repository follows a "super-linter style" reusable module model:
 
-```yaml
-- name: Register feature views
-	uses: newscorp-djcs/dj-mle-feature-store@v1
-	with:
-		local_feature_store_path: feature_views/
-		schema_owner: NEWSROOM
-		stage_name: MLOPS_FEATURE_STORE
-	env:
-		SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-		SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
-		SNOWFLAKE_PRIVATE_KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
-		SNOWFLAKE_PRIVATE_KEY_PASSPHRASE: ${{ secrets.SNOWFLAKE_PRIVATE_KEY_PASSPHRASE }}
-		SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE }}
-		SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
-		SNOWFLAKE_DATABASE: ${{ secrets.SNOWFLAKE_DATABASE }}
-```
+1. A central Python engine (`scripts/upload.py`) performs Snowflake `PUT` uploads.
+2. `action.yml` exposes that engine as a reusable GitHub Action.
+3. Consumer repositories import this module with `uses: newscorp-djcs/dj-mle-feature-store@v1`.
 
-It also supports your original env-driven style:
+## Action definition
+
+The action expects these inputs:
+
+- `folder_path`
+- `snowflake_user`
+- `snowflake_password`
+- `snowflake_account`
+- `snowflake_stage`
+
+## Consumer usage example
 
 ```yaml
-- name: Register feature views
-	uses: newscorp-djcs/dj-mle-feature-store@v1
-	env:
-		LOCAL_FEATURE_STORE_PATH: feature_views/
-		SCHEMA_OWNER: NEWSROOM
-		SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-		SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
-		SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
-		SNOWFLAKE_DATABASE: ${{ secrets.SNOWFLAKE_DATABASE }}
+jobs:
+  upload-features:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: newscorp-djcs/dj-mle-feature-store@v1
+        with:
+          folder_path: ./my-feature-definitions
+          snowflake_user: ${{ secrets.SF_USER }}
+          snowflake_password: ${{ secrets.SF_PASS }}
+          snowflake_account: ${{ secrets.SF_ACCOUNT }}
+          snowflake_stage: MY_DB.MY_SCHEMA.MY_STAGE
 ```
 
-### Inputs
+A full template is available in `.github/workflows/register-feature-views.yml`.
 
-- `local_feature_store_path` (optional if `LOCAL_FEATURE_STORE_PATH` is set): local folder containing YAML files.
-- `schema_owner` (optional if `SCHEMA_OWNER` is set): schema name used with `SNOWFLAKE_DATABASE` + `stage_name`.
-- `stage_name` (optional): defaults to `MLOPS_FEATURE_STORE`.
-- `stage_fqn` (optional): full stage name (`DATABASE.SCHEMA.STAGE`), overrides `schema_owner/stage_name`.
-- `recursive` (optional): defaults to `true`.
+## Why this approach
 
-### Required environment variables
+- **Versioning**: teams can pin to `v1` and upgrade intentionally.
+- **Security**: credentials are passed from consumer repo secrets.
+- **Centralization**: update upload behavior in one place for all consumers.
 
-- `SNOWFLAKE_ACCOUNT`
+## Local CLI usage
+
+This repo is also installable as a Python package.
+
+```bash
+pip install .
+upload-yaml --folder ./features --stage MY_DB.MY_SCHEMA.MY_STAGE --user <user> --password <password> --account <account>
+```
+
+You can also provide credentials via env vars:
+
 - `SNOWFLAKE_USER`
-- `SNOWFLAKE_DATABASE` (required unless `stage_fqn` is provided)
-- One authentication method:
-	- `SNOWFLAKE_PASSWORD`, or
-	- `SNOWFLAKE_PRIVATE_KEY` (+ optional `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE`)
+- `SNOWFLAKE_PASSWORD`
+- `SNOWFLAKE_ACCOUNT`
 
-Optional:
-
-- `SNOWFLAKE_ROLE`
-- `SNOWFLAKE_WAREHOUSE`
-
-### What the action does
-
-- Finds `*.yaml` and `*.yml` files under the configured folder.
-- Connects to Snowflake.
-- Uploads each file to the stage via `PUT` with `OVERWRITE=TRUE` and `AUTO_COMPRESS=FALSE`.
-- Preserves local subfolder structure under the stage path.
-
-### Release process
-
-After validating changes:
+## Release flow
 
 1. Merge to your default branch.
-2. Create a release tag, for example `v1.0.0`.
-3. Move/create major tag `v1` pointing to the release commit.
-
-Consumers can then pin to `uses: newscorp-djcs/dj-mle-feature-store@v1`.
-
-### Consumer workflow template
-
-A complete copy/paste workflow template is available at `.github/workflows/register-feature-views.yml` in this repository.
+2. Tag a release (for example, `v1.0.0`).
+3. Move/create the major tag `v1` to that release commit.
