@@ -131,7 +131,7 @@ def main() -> None:
     if not procedure_name:
         print("ERROR: Missing registration_procedure in environment configuration.", file=sys.stderr)
         sys.exit(1)
-    procedure_call = f"CALL {database}.{schema}.{procedure_name}()"
+    procedure_call = f"CALL {procedure_name}()"
 
     upload_yaml_files(
         user=user,

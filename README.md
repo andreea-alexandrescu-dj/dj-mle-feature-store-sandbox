@@ -85,7 +85,9 @@ For CI parity, the action path uses `folder_path + environment`, and resolves ac
 
 After all YAML files are uploaded, the action automatically executes the configured procedure:
 
-- `CALL <database>.<schema>.<registration_procedure>()`
+- `CALL <registration_procedure>()`
+
+Default procedure name is `MLOPS_FEATURE_STORE_STAGE`.
 
 Note: GitHub composite actions run in the caller repository context. If configuration values are represented by environment-variable names, those variables must still exist in the runtime context (for example, org-level secrets/variables available to caller repos).
 
