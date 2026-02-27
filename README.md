@@ -47,11 +47,11 @@ Each environment (`nonprod`, `staging`, `prod`) maps to:
 
 - `account`
 - `user`
-- `database`
-- `schema`
 - `stage`
 - `registration_procedure`
 - `private_key` / `private_key_passphrase` / `password` (auth resolution)
+
+Schema is not passed as action input and is expected to be defined in each YAML file.
 
 Values can be literal strings or environment-variable names (for example `SNOWFLAKE_ACCOUNT_NONPROD`).
 
@@ -81,7 +81,7 @@ You can also provide credentials via env vars:
 - `SNOWFLAKE_PASSWORD`
 - `SNOWFLAKE_ACCOUNT`
 
-For CI parity, the action path uses `folder_path + environment`, and resolves account/user/database/schema/stage from this repo configuration.
+For CI parity, the action path uses `folder_path + environment`, and resolves account/user/stage from this repo configuration.
 
 After all YAML files are uploaded, the action automatically executes the configured procedure:
 

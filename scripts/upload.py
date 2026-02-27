@@ -31,7 +31,7 @@ def load_targets() -> dict:
         return json.load(handle)
 
 
-def resolve_target(environment: str) -> tuple[str, str, str, str, str]:
+def resolve_target(environment: str) -> tuple[str, str, str]:
     allowed = {"nonprod", "staging", "prod"}
     env_name = environment.strip().lower()
     if env_name not in allowed:
@@ -46,18 +46,16 @@ def resolve_target(environment: str) -> tuple[str, str, str, str, str]:
     target = targets[env_name]
     account = env_or_value(target.get("account", ""))
     user = env_or_value(target.get("user", ""))
-    database = env_or_value(target.get("database", ""))
-    schema = env_or_value(target.get("schema", ""))
     stage = env_or_value(target.get("stage", "MLOPS_FEATURE_STORE")) or "MLOPS_FEATURE_STORE"
 
-    if not account or not user or not database or not schema:
+    if not account or not user:
         print(
-            "ERROR: Environment configuration must define account, user, database, and schema.",
+            "ERROR: Environment configuration must define account and user.",
             file=sys.stderr,
         )
         sys.exit(1)
 
-    return account, user, database, schema, stage
+    return account, user, stage
 
 
 def resolve_auth(target: dict) -> dict:
@@ -124,9 +122,8 @@ def main() -> None:
 
     target = targets[env_name]
 
-    account, user, database, schema, stage_name = resolve_target(environment)
+    account, user, stage = resolve_target(environment)
     connection_options = resolve_auth(target)
-    stage = f"{database}.{schema}.{stage_name}"
     procedure_name = env_or_value(target.get("registration_procedure", "")).strip()
     if not procedure_name:
         print("ERROR: Missing registration_procedure in environment configuration.", file=sys.stderr)
