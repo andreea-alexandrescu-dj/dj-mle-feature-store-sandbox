@@ -12,12 +12,29 @@ def required_env(name: str) -> str:
     return value
 
 
+def resolve_target(environment: str) -> tuple[str, str, str]:
+    allowed = {"nonprod", "staging", "prod"}
+    env_name = environment.strip().lower()
+    if env_name not in allowed:
+        print("ERROR: ENVIRONMENT must be one of: nonprod, staging, prod.", file=sys.stderr)
+        sys.exit(1)
+
+    suffix = env_name.upper()
+    account = required_env(f"SNOWFLAKE_ACCOUNT_{suffix}")
+    database = required_env(f"SNOWFLAKE_DATABASE_{suffix}")
+    stage = os.getenv(f"SNOWFLAKE_STAGE_{suffix}", "MLOPS_FEATURE_STORE").strip() or "MLOPS_FEATURE_STORE"
+    return account, database, stage
+
+
 def main() -> None:
     user = required_env("SNOWFLAKE_USER")
     password = required_env("SNOWFLAKE_PASSWORD")
-    account = required_env("SNOWFLAKE_ACCOUNT")
-    stage = required_env("SNOWFLAKE_STAGE")
     folder_path = os.getenv("FOLDER_PATH", "./features").strip() or "./features"
+    schema = required_env("SCHEMA")
+    environment = required_env("ENVIRONMENT")
+
+    account, database, stage_name = resolve_target(environment)
+    stage = f"{database}.{schema}.{stage_name}"
 
     upload_yaml_files(
         user=user,

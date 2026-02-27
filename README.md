@@ -12,13 +12,11 @@ This repository follows a "super-linter style" reusable module model:
 
 ## Action definition
 
-The action expects these inputs:
+The action expects only these inputs from the consumer repo:
 
 - `folder_path`
-- `snowflake_user`
-- `snowflake_password`
-- `snowflake_account`
-- `snowflake_stage`
+- `schema`
+- `environment` (`nonprod`, `staging`, `prod`)
 
 ## Consumer usage example
 
@@ -31,10 +29,8 @@ jobs:
       - uses: newscorp-djcs/dj-mle-feature-store@v1
         with:
           folder_path: ./my-feature-definitions
-          snowflake_user: ${{ secrets.SF_USER }}
-          snowflake_password: ${{ secrets.SF_PASS }}
-          snowflake_account: ${{ secrets.SF_ACCOUNT }}
-          snowflake_stage: MY_DB.MY_SCHEMA.MY_STAGE
+          schema: NEWSROOM
+          environment: nonprod
 ```
 
 A full template is available in `.github/workflows/register-feature-views.yml`.
@@ -44,6 +40,20 @@ A full template is available in `.github/workflows/register-feature-views.yml`.
 - **Versioning**: teams can pin to `v1` and upgrade intentionally.
 - **Security**: credentials are passed from consumer repo secrets.
 - **Centralization**: update upload behavior in one place for all consumers.
+
+## Central configuration required
+
+The action resolves Snowflake target settings from centrally managed environment variables:
+
+- Shared credentials:
+  - `SNOWFLAKE_USER`
+  - `SNOWFLAKE_PASSWORD`
+- Environment-specific target values:
+  - `SNOWFLAKE_ACCOUNT_NONPROD`, `SNOWFLAKE_DATABASE_NONPROD`, optional `SNOWFLAKE_STAGE_NONPROD`
+  - `SNOWFLAKE_ACCOUNT_STAGING`, `SNOWFLAKE_DATABASE_STAGING`, optional `SNOWFLAKE_STAGE_STAGING`
+  - `SNOWFLAKE_ACCOUNT_PROD`, `SNOWFLAKE_DATABASE_PROD`, optional `SNOWFLAKE_STAGE_PROD`
+
+If `SNOWFLAKE_STAGE_<ENV>` is not set, it defaults to `MLOPS_FEATURE_STORE`.
 
 ## Local CLI usage
 
@@ -59,6 +69,8 @@ You can also provide credentials via env vars:
 - `SNOWFLAKE_USER`
 - `SNOWFLAKE_PASSWORD`
 - `SNOWFLAKE_ACCOUNT`
+
+For CI parity, the action path uses `folder_path + schema + environment`, and resolves account/database/stage from environment variables.
 
 ## Release flow
 

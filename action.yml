@@ -5,17 +5,11 @@ inputs:
   folder_path:
     description: Folder containing YAML files.
     required: true
-  snowflake_user:
-    description: Snowflake username.
+  schema:
+    description: Target Snowflake schema.
     required: true
-  snowflake_password:
-    description: Snowflake password.
-    required: true
-  snowflake_account:
-    description: Snowflake account identifier.
-    required: true
-  snowflake_stage:
-    description: Fully qualified target stage (DATABASE.SCHEMA.STAGE).
+  environment:
+    description: Deployment environment (nonprod, staging, prod).
     required: true
 
 runs:
@@ -33,9 +27,7 @@ runs:
     - name: Upload feature views to Snowflake stage
       shell: bash
       env:
-        SNOWFLAKE_USER: ${{ inputs.snowflake_user }}
-        SNOWFLAKE_PASSWORD: ${{ inputs.snowflake_password }}
-        SNOWFLAKE_ACCOUNT: ${{ inputs.snowflake_account }}
-        SNOWFLAKE_STAGE: ${{ inputs.snowflake_stage }}
         FOLDER_PATH: ${{ inputs.folder_path }}
+        SCHEMA: ${{ inputs.schema }}
+        ENVIRONMENT: ${{ inputs.environment }}
       run: python "${{ github.action_path }}/scripts/upload.py"
