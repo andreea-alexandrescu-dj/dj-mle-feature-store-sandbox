@@ -127,6 +127,11 @@ def main() -> None:
     account, user, database, schema, stage_name = resolve_target(environment)
     connection_options = resolve_auth(target)
     stage = f"{database}.{schema}.{stage_name}"
+    procedure_name = env_or_value(target.get("registration_procedure", "")).strip()
+    if not procedure_name:
+        print("ERROR: Missing registration_procedure in environment configuration.", file=sys.stderr)
+        sys.exit(1)
+    procedure_call = f"CALL {database}.{schema}.{procedure_name}()"
 
     upload_yaml_files(
         user=user,
@@ -134,6 +139,7 @@ def main() -> None:
         stage=stage,
         folder_path=folder_path,
         connection_options=connection_options,
+        post_upload_sql=procedure_call,
     )
 
 

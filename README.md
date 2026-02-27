@@ -50,6 +50,7 @@ Each environment (`nonprod`, `staging`, `prod`) maps to:
 - `database`
 - `schema`
 - `stage`
+- `registration_procedure`
 - `private_key` / `private_key_passphrase` / `password` (auth resolution)
 
 Values can be literal strings or environment-variable names (for example `SNOWFLAKE_ACCOUNT_NONPROD`).
@@ -81,6 +82,10 @@ You can also provide credentials via env vars:
 - `SNOWFLAKE_ACCOUNT`
 
 For CI parity, the action path uses `folder_path + environment`, and resolves account/user/database/schema/stage from this repo configuration.
+
+After all YAML files are uploaded, the action automatically executes the configured procedure:
+
+- `CALL <database>.<schema>.<registration_procedure>()`
 
 Note: GitHub composite actions run in the caller repository context. If configuration values are represented by environment-variable names, those variables must still exist in the runtime context (for example, org-level secrets/variables available to caller repos).
 

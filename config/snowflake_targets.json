@@ -5,6 +5,7 @@
     "database": "SNOWFLAKE_DATABASE_NONPROD",
     "schema": "NEWSROOM",
     "stage": "MLOPS_FEATURE_STORE",
+    "registration_procedure": "REGISTER_FEATURE_VIEWS",
     "private_key": "SNOWFLAKE_PRIVATE_KEY_NONPROD",
     "private_key_passphrase": "SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_NONPROD",
     "password": "SNOWFLAKE_PASSWORD_NONPROD"
@@ -15,6 +16,7 @@
     "database": "SNOWFLAKE_DATABASE_STAGING",
     "schema": "NEWSROOM",
     "stage": "MLOPS_FEATURE_STORE",
+    "registration_procedure": "REGISTER_FEATURE_VIEWS",
     "private_key": "SNOWFLAKE_PRIVATE_KEY_STAGING",
     "private_key_passphrase": "SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_STAGING",
     "password": "SNOWFLAKE_PASSWORD_STAGING"
@@ -25,6 +27,7 @@
     "database": "SNOWFLAKE_DATABASE_PROD",
     "schema": "NEWSROOM",
     "stage": "MLOPS_FEATURE_STORE",
+    "registration_procedure": "REGISTER_FEATURE_VIEWS",
     "private_key": "SNOWFLAKE_PRIVATE_KEY_PROD",
     "private_key_passphrase": "SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_PROD",
     "password": "SNOWFLAKE_PASSWORD_PROD"

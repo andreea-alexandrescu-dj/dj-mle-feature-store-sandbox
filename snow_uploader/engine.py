@@ -12,6 +12,7 @@ def upload_yaml_files(
     stage: str,
     folder_path: str,
     connection_options: dict[str, Any] | None = None,
+    post_upload_sql: str | None = None,
 ) -> None:
     if not os.path.isdir(folder_path):
         print(f"ERROR: Folder not found: {folder_path}", file=sys.stderr)
@@ -38,6 +39,10 @@ def upload_yaml_files(
             command = f"PUT file://{abs_path} @{stage} OVERWRITE=TRUE AUTO_COMPRESS=FALSE"
             cs.execute(command)
             print(f"Uploaded {file}")
+
+        if post_upload_sql:
+            cs.execute(post_upload_sql)
+            print(f"Executed post-upload SQL: {post_upload_sql}")
     finally:
         cs.close()
         ctx.close()
