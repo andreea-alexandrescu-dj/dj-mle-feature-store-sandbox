@@ -32,10 +32,10 @@ def load_targets() -> dict:
 
 
 def resolve_target(environment: str) -> tuple[str, str, str]:
-    allowed = {"nonprod", "staging", "prod"}
+    allowed = {"nonprod", "stag", "prod"}
     env_name = environment.strip().lower()
     if env_name not in allowed:
-        print("ERROR: ENVIRONMENT must be one of: nonprod, staging, prod.", file=sys.stderr)
+        print("ERROR: ENVIRONMENT must be one of: nonprod, stag, prod.", file=sys.stderr)
         sys.exit(1)
 
     targets = load_targets()

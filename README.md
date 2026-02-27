@@ -15,7 +15,7 @@ This repository follows a "super-linter style" reusable module model:
 The action expects only these inputs from the consumer repo:
 
 - `folder_path`
-- `environment` (`nonprod`, `staging`, `prod`)
+- `environment` (`nonprod`, `stag`, `prod`)
 
 ## Consumer usage example
 
@@ -43,7 +43,7 @@ A full template is available in `.github/workflows/register-feature-views.yml`.
 
 Snowflake account/user/database/schema/stage are configured in this repository, in [config/snowflake_targets.json](config/snowflake_targets.json).
 
-Each environment (`nonprod`, `staging`, `prod`) maps to:
+Each environment (`nonprod`, `stag`, `prod`) maps to:
 
 - `account`
 - `user`
@@ -65,6 +65,9 @@ In `config/snowflake_targets.json`, these are typically set as environment-varia
 - `SNOWFLAKE_PRIVATE_KEY_NONPROD`
 - `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_NONPROD`
 - `SNOWFLAKE_PASSWORD_NONPROD`
+- `SNOWFLAKE_PRIVATE_KEY_STAG`
+- `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_STAG`
+- `SNOWFLAKE_PASSWORD_STAG`
 
 ## Local CLI usage
 

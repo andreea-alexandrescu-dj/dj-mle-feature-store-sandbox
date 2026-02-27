@@ -10,16 +10,16 @@
     "private_key_passphrase": "SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_NONPROD",
     "password": "SNOWFLAKE_PASSWORD_NONPROD"
   },
-  "staging": {
-    "account": "SNOWFLAKE_ACCOUNT_STAGING",
-    "user": "SNOWFLAKE_USER_STAGING",
-    "database": "SNOWFLAKE_DATABASE_STAGING",
+  "stag": {
+    "account": "SNOWFLAKE_ACCOUNT_STAG",
+    "user": "SNOWFLAKE_USER_STAG",
+    "database": "SNOWFLAKE_DATABASE_STAG",
     "schema": "NEWSROOM",
     "stage": "MLOPS_FEATURE_STORE",
     "registration_procedure": "MLOPS_FEATURE_STORE_STAGE",
-    "private_key": "SNOWFLAKE_PRIVATE_KEY_STAGING",
-    "private_key_passphrase": "SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_STAGING",
-    "password": "SNOWFLAKE_PASSWORD_STAGING"
+    "private_key": "SNOWFLAKE_PRIVATE_KEY_STAG",
+    "private_key_passphrase": "SNOWFLAKE_PRIVATE_KEY_PASSPHRASE_STAG",
+    "password": "SNOWFLAKE_PASSWORD_STAG"
   },
   "prod": {
     "account": "SNOWFLAKE_ACCOUNT_PROD",

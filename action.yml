@@ -6,7 +6,7 @@ inputs:
     description: Folder containing YAML files.
     required: true
   environment:
-    description: Deployment environment (nonprod, staging, prod).
+    description: Deployment environment (nonprod, stag, prod).
     required: true
 
 runs:
