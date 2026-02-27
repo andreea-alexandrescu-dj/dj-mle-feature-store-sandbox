@@ -1,0 +1,56 @@
+name: dj-mle-feature-store
+description: Upload feature view YAML files from a repository folder to a Snowflake stage.
+
+inputs:
+  local_feature_store_path:
+    description: Local directory containing feature view YAML files.
+    required: false
+    default: ""
+  schema_owner:
+    description: Snowflake schema owner used to build stage FQN when stage_fqn is not provided.
+    required: false
+    default: ""
+  stage_name:
+    description: Snowflake stage name.
+    required: false
+    default: MLOPS_FEATURE_STORE
+  stage_fqn:
+    description: Fully-qualified stage name (DATABASE.SCHEMA.STAGE). Overrides schema_owner/stage_name.
+    required: false
+    default: ""
+  recursive:
+    description: Whether to search recursively for YAML files.
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        pip install snowflake-connector-python cryptography
+
+    - name: Upload feature views to Snowflake stage
+      shell: bash
+      env:
+        INPUT_LOCAL_FEATURE_STORE_PATH: ${{ inputs.local_feature_store_path }}
+        INPUT_SCHEMA_OWNER: ${{ inputs.schema_owner }}
+        INPUT_STAGE_NAME: ${{ inputs.stage_name }}
+        INPUT_STAGE_FQN: ${{ inputs.stage_fqn }}
+        INPUT_RECURSIVE: ${{ inputs.recursive }}
+        SNOWFLAKE_ACCOUNT: ${{ env.SNOWFLAKE_ACCOUNT }}
+        SNOWFLAKE_USER: ${{ env.SNOWFLAKE_USER }}
+        SNOWFLAKE_PASSWORD: ${{ env.SNOWFLAKE_PASSWORD }}
+        SNOWFLAKE_PRIVATE_KEY: ${{ env.SNOWFLAKE_PRIVATE_KEY }}
+        SNOWFLAKE_PRIVATE_KEY_PASSPHRASE: ${{ env.SNOWFLAKE_PRIVATE_KEY_PASSPHRASE }}
+        SNOWFLAKE_ROLE: ${{ env.SNOWFLAKE_ROLE }}
+        SNOWFLAKE_WAREHOUSE: ${{ env.SNOWFLAKE_WAREHOUSE }}
+        SNOWFLAKE_DATABASE: ${{ env.SNOWFLAKE_DATABASE }}
+      run: python "${{ github.action_path }}/scripts/upload_feature_views.py"
